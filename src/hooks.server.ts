@@ -1,7 +1,7 @@
 import { building } from '$app/environment';
 import { lucia } from '$lib/auth';
 import { WebSocketSymbol, type ExtendedGlobal } from '$lib/websocket/types';
-import { redirect, type Handle } from '@sveltejs/kit';
+import { redirect, type Handle, type HandleServerError } from '@sveltejs/kit';
 import { isUndefined } from 'lodash-es';
 
 // This can be extracted into a separate file
@@ -96,4 +96,18 @@ export const handle: Handle = async ({ event, resolve }) => {
 	}
 
 	return resolve(event);
+};
+
+/**
+ * Logs unexpected errors as one line with the stack.
+ * Requests for unknown paths (scanners) get status 404 and are not logged.
+ */
+export const handleError: HandleServerError = ({ error, event }) => {
+	if ((error as { status?: number } | null)?.status === 404) {
+		return { message: 'Not found' };
+	}
+
+	console.error(`${event.request.method} ${event.url.pathname}`, error);
+
+	return { message: 'Internal Error' };
 };
