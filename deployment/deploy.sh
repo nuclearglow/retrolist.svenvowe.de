@@ -10,7 +10,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # non-interactive ssh: no tty, no stdin, detect dead connections instead of hanging forever
 SSH_OPTS=(-o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4)
 # node/npm/pm2 live in the fnm default alias; ~/.bashrc is not loaded by non-interactive shells
-REMOTE_ENV='export PATH=$HOME/.local/share/fnm/aliases/default/bin:$PATH'
+# UV_USE_IO_URING=0: Node 20 with io_uring hangs npm in the kernel 5.15.0-208 (task state D)
+REMOTE_ENV='export PATH=$HOME/.local/share/fnm/aliases/default/bin:$PATH UV_USE_IO_URING=0'
 HEALTH_URL="https://${REMOTE_DEPLOYMENT_NAME}/"
 
 # do not run --delete with an empty or missing build folder
