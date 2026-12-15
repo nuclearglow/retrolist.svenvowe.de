@@ -29,12 +29,13 @@ class FakeSocket {
 const setup = (extra = {}) => {
 	FakeSocket.all = [];
 	const timers = [];
-	const calls = { messages: [], opens: [], sockets: [] };
+	const calls = { messages: [], opens: [], sockets: [], statuses: [] };
 	const connection = createConnection({
 		url: () => 'wss://example.invalid/websocket',
 		onMessage: (data) => calls.messages.push(data),
 		onOpen: (reconnected) => calls.opens.push(reconnected),
 		onSocketChange: (socket) => calls.sockets.push(socket === null ? null : 'socket'),
+		onStatusChange: (status) => calls.statuses.push(status),
 		createSocket: (url) => new FakeSocket(url),
 		random: () => 1,
 		setTimer: (callback, ms) => {
@@ -151,4 +152,46 @@ test('a failing createSocket schedules a retry', () => {
 	fail = false;
 	fire();
 	assert.equal(FakeSocket.all.length, 1);
+});
+
+test('status: connecting, connected, then connecting after the first drop', () => {
+	const { connection, calls, fire } = setup();
+	connection.connect();
+	assert.deepEqual(calls.statuses, ['connecting']);
+	FakeSocket.all[0].emit('open');
+	assert.deepEqual(calls.statuses, ['connecting', 'connected']);
+	FakeSocket.all[0].emit('close', { code: 1006 });
+	assert.deepEqual(calls.statuses, ['connecting', 'connected', 'connecting']);
+	fire();
+	FakeSocket.all[1].emit('open');
+	assert.equal(calls.statuses.at(-1), 'connected');
+});
+
+test('status: disconnected after two failed attempts in a row, no flicker, connected on open', () => {
+	const { connection, calls, fire } = setup();
+	connection.connect();
+	FakeSocket.all[0].emit('close', { code: 1006 });
+	assert.equal(calls.statuses.at(-1), 'connecting');
+	fire();
+	FakeSocket.all[1].emit('close', { code: 1006 });
+	assert.equal(calls.statuses.at(-1), 'disconnected');
+	const before = calls.statuses.length;
+	fire();
+	FakeSocket.all[2].emit('close', { code: 1006 });
+	assert.equal(calls.statuses.length, before, 'stays disconnected while it retries');
+	fire();
+	FakeSocket.all[3].emit('open');
+	assert.equal(calls.statuses.at(-1), 'connected');
+});
+
+test('status: disconnected when not logged in and after disconnect', () => {
+	const { connection, calls } = setup();
+	connection.connect();
+	FakeSocket.all[0].emit('close', { code: CLOSE_NOT_AUTHENTICATED });
+	assert.equal(calls.statuses.at(-1), 'disconnected');
+	connection.connect();
+	FakeSocket.all[1].emit('open');
+	assert.equal(calls.statuses.at(-1), 'connected');
+	connection.disconnect();
+	assert.equal(calls.statuses.at(-1), 'disconnected');
 });

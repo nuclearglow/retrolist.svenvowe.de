@@ -1,6 +1,6 @@
 import { browser } from '$app/environment';
 import { invalidate, invalidateAll } from '$app/navigation';
-import { webSocketClient } from '$lib/stores';
+import { webSocketClient, webSocketStatus } from '$lib/stores';
 import { isWebSocketMessage } from '$lib/util';
 import { createConnection } from './connection';
 
@@ -11,6 +11,7 @@ const connection = browser
 				return `${protocol}//${window.location.host}/websocket`;
 			},
 			onSocketChange: (socket) => webSocketClient.set(socket as WebSocket | null),
+			onStatusChange: (status) => webSocketStatus.set(status),
 			onOpen: (reconnected) => {
 				// Updates can be missed while the socket was down. Load the data again.
 				if (reconnected) void invalidateAll();

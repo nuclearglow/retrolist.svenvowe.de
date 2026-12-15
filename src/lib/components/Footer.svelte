@@ -7,6 +7,7 @@
 	import BackButton from './BackButton.svelte';
 	import ItemEdit from './ItemEdit.svelte';
 	import ListItem from './ListItem.svelte';
+	import WebSocketStatus from './WebSocketStatus.svelte';
 
 	const newItem: Partial<RetroList> = {
 		uuid: 'create',
@@ -47,6 +48,7 @@
 			<a href="/profile">
 				<UserIcon size="32" />
 			</a>
+			<WebSocketStatus />
 		</div>
 
 		<div class="right">
