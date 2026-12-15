@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { afterNavigate } from '$app/navigation';
 	import Footer from '$lib/components/Footer.svelte';
 	import Header from '$lib/components/Header.svelte';
 	import Transition from '$lib/components/Transition.svelte';
@@ -6,10 +7,29 @@
 	import 'open-props/style';
 
 	import Background from '$lib/3d/components/Background.svelte';
+	import { reconnectWebSocket, startWebSocket, stopWebSocket } from '$lib/websocket-client/client';
+	import { onMount } from 'svelte';
 	import '../styles/_reset.css';
 	import '../styles/animations.css';
 	import '../styles/app.scss';
 	import '../styles/terminal.css';
+
+	// The socket stays open on all pages, also after a page was loaded directly.
+	afterNavigate(() => startWebSocket());
+
+	onMount(() => {
+		const reconnect = () => {
+			if (document.visibilityState === 'visible') reconnectWebSocket();
+		};
+		document.addEventListener('visibilitychange', reconnect);
+		window.addEventListener('online', reconnect);
+
+		return () => {
+			document.removeEventListener('visibilitychange', reconnect);
+			window.removeEventListener('online', reconnect);
+			stopWebSocket();
+		};
+	});
 </script>
 
 <div class="layout">
