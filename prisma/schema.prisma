@@ -47,6 +47,7 @@ model Item {
   lists     List      @relation(fields: [list_uuid], references: [uuid], onUpdate: Restrict, onDelete: Cascade, map: "items_lists_FK")
   createdAt DateTime  @default(now())
   updatedAt DateTime  @default(now())
+  orderIndex Float    @default(0) @db.Double
 
   @@index([list_uuid], map: "items_lists_FK")
 }
