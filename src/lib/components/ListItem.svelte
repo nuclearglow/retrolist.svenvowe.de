@@ -44,15 +44,17 @@
 	<form method="POST" action="/list/{list.uuid}?/delete" onsubmit={handleDelete}>
 		<h3>Delete "{list.title}" ?</h3>
 
-		<button popovertarget={dialogId} popovertargetaction="hide" class="btn btn-primary btn-ghost"
-			>Yes!</button
-		>
+		<button popovertarget={dialogId} popovertargetaction="hide" class="btn btn-primary btn-ghost">
+			Yes!
+		</button>
 		<button
 			type="button"
 			popovertarget={dialogId}
 			popovertargetaction="hide"
-			class="btn btn-error btn-ghost">No!</button
+			class="btn btn-error btn-ghost"
 		>
+			No!
+		</button>
 	</form>
 </dialog>
 

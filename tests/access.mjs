@@ -41,8 +41,7 @@ const seed = async () => {
 	}
 };
 const L = (c) => c.repeat(8) + '-0000-4000-8000-000000000000';
-const listA = L('a'),
-	listB = L('b'),
+const listB = L('b'),
 	itemB = 'b1b1b1b1-0000-4000-8000-000000000000';
 const post = (path, body, cookie) =>
 	fetch(base + path, {

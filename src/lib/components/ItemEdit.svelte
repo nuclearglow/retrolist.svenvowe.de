@@ -95,15 +95,19 @@
 		<button
 			popovertarget="deleteConfirmation"
 			popovertargetaction="hide"
-			class="btn btn-small btn-primary btn-ghost">Confirm</button
+			class="btn btn-small btn-primary btn-ghost"
 		>
+			Confirm
+		</button>
 
 		<button
 			type="button"
 			popovertarget="deleteConfirmation"
 			popovertargetaction="hide"
-			class="btn btn-small btn-error btn-ghost">Cancel</button
+			class="btn btn-small btn-error btn-ghost"
 		>
+			Cancel
+		</button>
 	</form>
 </dialog>
 
@@ -124,7 +128,8 @@
 			type="button"
 			class="btn btn-small btn-primary btn-ghost"
 			onclick={() => (quantity += 1)}
-			>+
+		>
+			+
 		</button>
 
 		<span class={quantity > 1 ? 'more' : ''}>
@@ -135,7 +140,8 @@
 			type="button"
 			class="btn btn-small btn-primary btn-ghost"
 			onclick={() => (quantity = Math.max(1, quantity - 1))}
-			>-
+		>
+			-
 		</button>
 	</div>
 

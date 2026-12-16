@@ -1,0 +1,19 @@
+{
+	"$schema": "./node_modules/oxfmt/configuration_schema.json",
+	"semi": true,
+	"useTabs": true,
+	"singleQuote": true,
+	"trailingComma": "none",
+	"printWidth": 100,
+	"svelte": true,
+	"sortPackageJson": false,
+	"ignorePatterns": [
+		"build/**",
+		".svelte-kit/**",
+		"package/**",
+		"**/*.md",
+		"prisma/migrations/**",
+		"static/**",
+		"package-lock.json"
+	]
+}

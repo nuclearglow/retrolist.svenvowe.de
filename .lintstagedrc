@@ -1,7 +1,4 @@
 {
-  "*.{js,ts,svelte,css,scss,postcss,md,json}": [
-    "prettier --write --plugin-search-dir=.",
-    "prettier --check --plugin-search-dir=."
-  ],
-  "*.{js,ts,svelte}": "eslint"
+	"*.{js,mjs,cjs,ts,svelte,css,scss,json}": "oxfmt --no-error-on-unmatched-pattern",
+	"*.{js,mjs,cjs,ts,svelte}": "oxlint"
 }
