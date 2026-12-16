@@ -1,5 +1,5 @@
 import type { IncomingMessage } from 'http';
-import { generateId } from 'lucia';
+import { randomUUID } from 'node:crypto';
 import type { Duplex } from 'stream';
 import { parse } from 'url';
 import { WebSocketServer } from 'ws';
@@ -22,7 +22,7 @@ export const createWSSGlobalInstance = () => {
 	(globalThis as ExtendedGlobal)[WebSocketSymbol] = wss;
 
 	wss.on('connection', (ws) => {
-		ws.socketId = generateId(32);
+		ws.socketId = randomUUID();
 
 		ws.on('close', () => {
 			console.log(`[wss] client disconnected (${ws.socketId})`);

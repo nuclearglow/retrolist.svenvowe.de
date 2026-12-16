@@ -1,5 +1,10 @@
 import { building } from '$app/environment';
-import { lucia } from '$lib/auth';
+import {
+	SESSION_COOKIE,
+	readSessionCookie,
+	setSessionCookie,
+	validateSession
+} from '$lib/server/auth';
 import { WebSocketSymbol, type ExtendedGlobal } from '$lib/websocket/types';
 import { redirect, type Handle, type HandleServerError } from '@sveltejs/kit';
 import { isUndefined } from 'lodash-es';
@@ -23,14 +28,14 @@ const startupWebsocketServer = () => {
 				return;
 			}
 
-			const sessionId = lucia.readSessionCookie(request.headers.cookie);
+			const sessionId = readSessionCookie(request.headers.cookie);
 
 			if (!sessionId) {
 				ws.close(1008, 'User not authenticated');
 				return;
 			}
 
-			const { user } = await lucia.validateSession(sessionId);
+			const { user } = await validateSession(sessionId);
 
 			if (!user) {
 				ws.close(1008, 'User not authenticated');
@@ -61,7 +66,7 @@ const startupWebsocketServer = () => {
  * @returns A promise that resolves the request with updated event locals.
  */
 export const handle: Handle = async ({ event, resolve }) => {
-	const sessionId = event.cookies.get(lucia.sessionCookieName);
+	const sessionId = event.cookies.get(SESSION_COOKIE);
 	if (!sessionId) {
 		event.locals.user = null;
 		event.locals.session = null;
@@ -72,14 +77,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 		return resolve(event);
 	}
 
-	const { session, user } = await lucia.validateSession(sessionId);
+	const { session, user, renewed } = await validateSession(sessionId);
 
-	if (session && session.fresh) {
-		const sessionCookie = lucia.createSessionCookie(session.id);
-		event.cookies.set(sessionCookie.name, sessionCookie.value, {
-			path: '.',
-			...sessionCookie.attributes
-		});
+	if (session && renewed) {
+		setSessionCookie(event.cookies, session.id);
 	}
 
 	if (!session && event.url.pathname !== '/auth/login') {

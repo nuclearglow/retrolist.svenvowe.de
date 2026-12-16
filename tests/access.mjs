@@ -5,7 +5,8 @@
  * 3. TEST_DATABASE_URL=... node tests/access.mjs http://localhost:5173
  */
 import { PrismaClient } from '@prisma/client';
-import { Argon2id } from 'oslo/password';
+import WebSocket from 'ws';
+import { hash } from '@node-rs/argon2';
 
 const base = process.argv[2];
 const url = process.env.TEST_DATABASE_URL;
@@ -24,7 +25,7 @@ const seed = async () => {
 			data: {
 				id,
 				email,
-				password: await new Argon2id().hash(Buffer.from('test-password').toString('base64'))
+				password: await hash(Buffer.from('test-password').toString('base64'))
 			}
 		});
 	}
@@ -127,6 +128,73 @@ for (const [who, email] of [
 	await post('/auth/register', { email: 'intruder@example.test', password: 'x-password' }, c);
 	check(who + ': register an account', (await db.user.count()) === 2);
 }
+/* Sessions and the websocket. */
+const session = async (cookie) => db.session.findUnique({ where: { id: cookie.split('=')[1] } });
+const days = (n) => new Date(Date.now() + n * 24 * 60 * 60 * 1000);
+const setExpiry = async (cookie, n) =>
+	db.session.update({ where: { id: cookie.split('=')[1] }, data: { expiresAt: days(n) } });
+const socket = (cookie) =>
+	new Promise((done) => {
+		const ws = new WebSocket(base.replace('http', 'ws') + '/websocket', {
+			headers: cookie ? { cookie } : {}
+		});
+		const end = (result) => (ws.terminate(), done(result));
+		ws.on('close', () => done('closed'));
+		ws.on('error', () => done('error'));
+		ws.on('open', () => setTimeout(() => end('open'), 700));
+	});
+await seed();
+const loginResponse = await post('/auth/login', {
+	email: 'other@example.test',
+	password: 'test-password'
+});
+const header = loginResponse.headers.get('set-cookie') ?? '';
+check(
+	'session: cookie name and attributes',
+	/^auth_session=[a-z0-9]{40}; /.test(header) &&
+		['Max-Age=2592000', 'Path=/;', 'HttpOnly', 'SameSite=Lax'].every((a) => header.includes(a))
+);
+let s = header.split(';')[0];
+check('session: valid cookie is accepted', (await get('/profile', s)).status === 200);
+check(
+	'session: unknown cookie is refused',
+	(await get('/profile', 'auth_session=' + 'x'.repeat(40))).status === 302
+);
+await setExpiry(s, 10);
+const renewed = await get('/profile', s);
+check(
+	'session: renewed when less than 15 days remain',
+	(await session(s)).expiresAt > days(29) && (renewed.headers.get('set-cookie') ?? '').startsWith(s)
+);
+await setExpiry(s, 20);
+const kept = await get('/profile', s);
+check(
+	'session: not renewed before that',
+	(await session(s)).expiresAt < days(21) && !kept.headers.get('set-cookie')
+);
+await setExpiry(s, -1);
+check(
+	'session: expired cookie is refused and deleted',
+	(await get('/profile', s)).status === 302 && !(await session(s))
+);
+s = await login('other@example.test');
+check('websocket: stays open with a session', (await socket(s)) === 'open');
+check('websocket: closed without a session', (await socket()) !== 'open');
+const out = await post('/auth/logout', {}, s);
+check(
+	'session: logout deletes it and clears the cookie',
+	!(await session(s)) && (out.headers.get('set-cookie') ?? '').includes('Max-Age=0')
+);
+const wrong = await post('/auth/login', { email: 'other@example.test', password: 'wrong' });
+check('session: wrong password gives no cookie', !wrong.headers.get('set-cookie'));
+await post(
+	'/auth/register',
+	{ email: 'new@example.test', password: 'pässword ü€' },
+	await login('admin@example.test')
+);
+const fresh = await post('/auth/login', { email: 'new@example.test', password: 'pässword ü€' });
+check('session: new account can log in', !!fresh.headers.get('set-cookie'));
+
 /* The owner and the admin must still be able to work. */
 await seed();
 const b = await login('other@example.test'),

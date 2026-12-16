@@ -5,9 +5,8 @@ import type { ExtendedWebSocketServer } from '$lib/types';
 declare global {
 	namespace App {
 		interface Locals {
-			// Lucia Types
-			user: import('lucia').User | null;
-			session: import('lucia').Session | null;
+			user: import('$lib/server/auth').SessionUser | null;
+			session: import('$lib/server/auth').Session | null;
 			// WebSocket with authenticated users and their clients
 			wss?: ExtendedWebSocketServer;
 		}

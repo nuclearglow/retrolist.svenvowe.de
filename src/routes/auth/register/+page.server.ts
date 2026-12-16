@@ -1,10 +1,8 @@
 import prisma from '$lib/prisma';
 import { requireAdmin } from '$lib/server/access';
+import { generateId, hashPassword } from '$lib/server/auth';
 import { validateEmail } from '$lib/util';
 import { fail } from '@sveltejs/kit';
-import { generateId } from 'lucia';
-import { Argon2id } from 'oslo/password';
-
 export const load = async ({ locals }) => {
 	requireAdmin(locals);
 };
@@ -45,8 +43,7 @@ export const actions = {
 
 		// create new user
 		const userId = generateId(32);
-		const passwordBase64 = Buffer.from(password).toString('base64');
-		const passwordHash = await new Argon2id().hash(passwordBase64);
+		const passwordHash = await hashPassword(password);
 
 		await prisma.user.create({
 			data: {
