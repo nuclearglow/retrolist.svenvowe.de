@@ -9,7 +9,11 @@ import { WebSocketSymbol, type ExtendedGlobal } from '$lib/websocket/types';
 import { redirect, type Handle, type HandleServerError, type ServerInit } from '@sveltejs/kit';
 import { isUndefined } from 'lodash-es';
 
+let wssInitialized = false;
+
 const startupWebsocketServer = () => {
+	if (wssInitialized) return;
+
 	console.log('[wss] initializing...');
 	const wss = (globalThis as ExtendedGlobal)[WebSocketSymbol];
 
@@ -49,10 +53,13 @@ const startupWebsocketServer = () => {
 				console.log(`[wss] client disconnected (${ws.socketId})`);
 			});
 		});
+
+		wssInitialized = true;
 	}
 };
 
-// At server start, so that a client that connects before the first page request gets updates too.
+// The production server creates the socket server before this hook. Then a client that connects
+// before the first page request gets updates too.
 export const init: ServerInit = () => startupWebsocketServer();
 
 /**
@@ -85,6 +92,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	event.locals.user = user;
 	event.locals.session = session;
+
+	// The dev and preview servers create the socket server after `init`.
+	startupWebsocketServer();
 
 	// Skip WebSocket server when pre-rendering pages
 	if (!building) {

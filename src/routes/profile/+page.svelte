@@ -52,6 +52,10 @@
 		display: table-caption;
 		font-weight: bold;
 		text-align: center;
+
+		:global(svg) {
+			vertical-align: middle;
+		}
 	}
 
 	.actions {
