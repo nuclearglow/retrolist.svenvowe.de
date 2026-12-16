@@ -6,15 +6,10 @@ import {
 	validateSession
 } from '$lib/server/auth';
 import { WebSocketSymbol, type ExtendedGlobal } from '$lib/websocket/types';
-import { redirect, type Handle, type HandleServerError } from '@sveltejs/kit';
+import { redirect, type Handle, type HandleServerError, type ServerInit } from '@sveltejs/kit';
 import { isUndefined } from 'lodash-es';
 
-// This can be extracted into a separate file
-let wssInitialized = false;
-
 const startupWebsocketServer = () => {
-	if (wssInitialized) return;
-
 	console.log('[wss] initializing...');
 	const wss = (globalThis as ExtendedGlobal)[WebSocketSymbol];
 
@@ -54,10 +49,11 @@ const startupWebsocketServer = () => {
 				console.log(`[wss] client disconnected (${ws.socketId})`);
 			});
 		});
-
-		wssInitialized = true;
 	}
 };
+
+// At server start, so that a client that connects before the first page request gets updates too.
+export const init: ServerInit = () => startupWebsocketServer();
 
 /**
  * Handles the incoming request and performs session validation.
@@ -89,8 +85,6 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	event.locals.user = user;
 	event.locals.session = session;
-
-	startupWebsocketServer();
 
 	// Skip WebSocket server when pre-rendering pages
 	if (!building) {
