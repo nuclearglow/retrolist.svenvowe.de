@@ -1,6 +1,6 @@
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
-import { createWSSGlobalInstance, onHttpServerUpgrade } from './src/lib/websocket/websocket';
+import { createWSSGlobalInstance, onHttpServerUpgrade } from './src/lib/websocket/websocket.ts';
 
 export default defineConfig({
 	ssr: {

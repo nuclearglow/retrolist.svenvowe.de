@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { Duplex } from 'stream';
 import { parse } from 'url';
 import { WebSocketServer } from 'ws';
-import { WebSocketSymbol, type ExtendedGlobal, type ExtendedWebSocketServer } from './types';
+import { WebSocketSymbol, type ExtendedGlobal, type ExtendedWebSocketServer } from './types.ts';
 
 export const onHttpServerUpgrade = (req: IncomingMessage, sock: Duplex, head: Buffer) => {
 	const pathname = req.url ? parse(req.url).pathname : null;

@@ -11,17 +11,14 @@
 	import { currentSubtitle, currentTitle } from '$lib/stores';
 	import { flip } from 'svelte/animate';
 
-	export const transitions = false;
+	let { data } = $props();
 
-	export let data;
+	const itemsNeeded = $derived(data.list?.items?.filter((item) => !item.done)?.length ?? 0);
 
-	let itemsNeeded = 0;
-	$: {
-		itemsNeeded = data.list?.items?.filter((item) => !item.done)?.length ?? 0;
-
+	$effect(() => {
 		$currentTitle = data.list?.title ?? RETROLIST_TITLE;
 		$currentSubtitle = data.list?.subtitle ?? RETROLIST_SUBTITLE;
-	}
+	});
 </script>
 
 <section>

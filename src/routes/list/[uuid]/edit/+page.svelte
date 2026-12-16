@@ -1,16 +1,10 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import Message from '$lib/components/Message.svelte';
-	import { error } from '@sveltejs/kit';
 
-	export let data;
-	export let form;
+	let { data, form } = $props();
 
-	const { list } = data;
-
-	if (!list) {
-		error(404, 'List not found');
-	}
+	const list = $derived(data.list);
 </script>
 
 <form method="POST" action="/list/{list?.uuid}/edit?/update" use:enhance>

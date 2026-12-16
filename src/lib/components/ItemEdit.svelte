@@ -1,35 +1,32 @@
 <script lang="ts">
 	import { applyAction, deserialize } from '$app/forms';
 	import { invalidate, invalidateAll } from '$app/navigation';
-	import { SaveIcon, Trash2Icon, UploadIcon } from 'svelte-feather-icons';
+	import Save from '@lucide/svelte/icons/save';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Upload from '@lucide/svelte/icons/upload';
 
 	import { getEmptyItem, validateUUID } from '$lib/util';
 	import type { Item } from '@prisma/client';
 	import { isUndefined } from 'lodash-es';
 	import '../../styles/modules/item.scss';
 
-	import { redirect } from '@sveltejs/kit';
-	import { createEventDispatcher } from 'svelte';
+	type Props = {
+		item?: Partial<Item>;
+		listUuid: string;
+		/** Called after an existing item was saved. */
+		onsaved?: () => void;
+	};
 
-	const dispatch = createEventDispatcher();
+	let { item = getEmptyItem(), listUuid, onsaved }: Props = $props();
 
-	// invokes parent component's toggleEditMode function
-	function toggleEditMode() {
-		dispatch('toggleEditMode');
-	}
+	// The buttons change it. New data from the server replaces it.
+	let quantity = $derived(item.quantity ?? 1);
 
-	export let item: Partial<Item> = getEmptyItem();
-	export let listUuid: string;
-
-	let createMode: boolean;
-	let action: string;
-
-	$: {
-		createMode = isUndefined(item.uuid);
-		action = createMode ? '/item/create' : `/item/${item.uuid}?/update`;
-	}
+	const createMode = $derived(isUndefined(item.uuid));
+	const action = $derived(createMode ? '/item/create' : `/item/${item.uuid}?/update`);
 
 	async function handleDelete(event: SubmitEvent) {
+		event.preventDefault();
 		const { uuid } = item;
 
 		if (!uuid || !validateUUID(uuid)) {
@@ -50,17 +47,18 @@
 		if (result.type === 'success') {
 			await invalidate(`/list/${listUuid}/`);
 			await invalidateAll();
-			throw redirect(303, `/list/${listUuid}/`);
+			return;
 		}
 
 		applyAction(result);
 	}
 
 	async function handleSubmit(event: SubmitEvent) {
+		event.preventDefault();
 		const target = event.target as HTMLFormElement;
 
 		const data = new FormData(target);
-		data.append('quantity', item?.quantity?.toString() ?? '1');
+		data.append('quantity', quantity.toString());
 
 		if (!validateUUID(listUuid)) {
 			console.error('Invalid list UUID:', listUuid);
@@ -80,9 +78,9 @@
 			await invalidate(`/list/${listUuid}/`);
 			await invalidateAll();
 			target?.reset?.();
-			// toggle edit mode from parent component
+			// leave the edit mode of the parent component
 			if (!createMode) {
-				toggleEditMode();
+				onsaved?.();
 			}
 		} else {
 			applyAction(result);
@@ -91,7 +89,7 @@
 </script>
 
 <dialog id="deleteConfirmation" popover="manual">
-	<form method="POST" action="/item/{item.uuid}?/delete" on:submit|preventDefault={handleDelete}>
+	<form method="POST" action="/item/{item.uuid}?/delete" onsubmit={handleDelete}>
 		<h3>Delete "{item.title}" ?</h3>
 
 		<button
@@ -117,7 +115,7 @@
 			popovertargetaction="show"
 			class="btn btn-small btn-primary btn-ghost"
 		>
-			<Trash2Icon size="20"></Trash2Icon>
+			<Trash2 size={20} />
 		</button>
 	{/if}
 
@@ -125,23 +123,23 @@
 		<button
 			type="button"
 			class="btn btn-small btn-primary btn-ghost"
-			on:click={() => (item.quantity = (item.quantity ?? 1) + 1)}
+			onclick={() => (quantity += 1)}
 			>+
 		</button>
 
-		<span class={Number(item?.quantity) > 1 ? 'more' : ''}>
-			{item.quantity}x
+		<span class={quantity > 1 ? 'more' : ''}>
+			{quantity}x
 		</span>
 
 		<button
 			type="button"
 			class="btn btn-small btn-primary btn-ghost"
-			on:click={() => (item.quantity = Math.max(1, (item.quantity ?? 1) - 1))}
+			onclick={() => (quantity = Math.max(1, quantity - 1))}
 			>-
 		</button>
 	</div>
 
-	<form method="POST" on:submit|preventDefault={handleSubmit}>
+	<form method="POST" onsubmit={handleSubmit}>
 		<input
 			id="title"
 			name="title"
@@ -155,9 +153,9 @@
 
 		<button type="submit" class="btn btn-small btn-primary btn-ghost">
 			{#if createMode}
-				<UploadIcon size="32" />
+				<Upload size={32} />
 			{:else}
-				<SaveIcon />
+				<Save />
 			{/if}
 		</button>
 	</form>

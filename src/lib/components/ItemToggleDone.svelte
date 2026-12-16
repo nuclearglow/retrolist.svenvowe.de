@@ -2,11 +2,13 @@
 	import { applyAction, deserialize } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import type { Item } from '@prisma/client';
-	import { CheckSquareIcon, SquareIcon } from 'svelte-feather-icons';
+	import Square from '@lucide/svelte/icons/square';
+	import SquareCheckBig from '@lucide/svelte/icons/square-check-big';
 
-	export let item: Item;
+	let { item }: { item: Item } = $props();
 
 	async function handleSubmit(event: SubmitEvent) {
+		event.preventDefault();
 		const data = new FormData(event.target as HTMLFormElement);
 		data.append('done', String(!item.done));
 
@@ -25,7 +27,7 @@
 	}
 </script>
 
-<form method="POST" on:submit|preventDefault={handleSubmit}>
+<form method="POST" onsubmit={handleSubmit}>
 	<button
 		type="submit"
 		class="btn btn-small btn-ghost"
@@ -33,9 +35,9 @@
 		class:btn-primary={!item.done}
 	>
 		{#if item.done}
-			<CheckSquareIcon class="icon" size="16" />
+			<SquareCheckBig class="icon" size={16} />
 		{:else}
-			<SquareIcon class="icon" size="16" />
+			<Square class="icon" size={16} />
 		{/if}
 	</button>
 </form>

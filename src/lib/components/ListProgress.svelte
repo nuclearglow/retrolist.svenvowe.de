@@ -2,9 +2,9 @@
 	import type { RetroList } from '$lib/types';
 	import { getListStats } from '$lib/util';
 
-	export let list: RetroList;
+	let { list }: { list: RetroList } = $props();
 
-	$: progress = getListStats(list)?.progress ?? 0;
+	const progress = $derived(getListStats(list)?.progress ?? 0);
 </script>
 
 <div class="progress">

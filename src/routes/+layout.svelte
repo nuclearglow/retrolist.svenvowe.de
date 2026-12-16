@@ -8,11 +8,13 @@
 
 	import Background from '$lib/3d/components/Background.svelte';
 	import { reconnectWebSocket, startWebSocket, stopWebSocket } from '$lib/websocket-client/client';
-	import { onMount } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 	import '../styles/_reset.css';
 	import '../styles/animations.css';
 	import '../styles/app.scss';
 	import '../styles/terminal.css';
+
+	let { children }: { children: Snippet } = $props();
 
 	// The socket stays open on all pages, also after a page was loaded directly.
 	afterNavigate(() => startWebSocket());
@@ -37,7 +39,7 @@
 
 	<main>
 		<Transition>
-			<slot />
+			{@render children()}
 		</Transition>
 	</main>
 

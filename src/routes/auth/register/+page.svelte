@@ -2,7 +2,7 @@
 	import { enhance } from '$app/forms';
 	import Message from '$lib/components/Message.svelte';
 
-	export let form;
+	let { form } = $props();
 </script>
 
 <form method="POST" use:enhance>

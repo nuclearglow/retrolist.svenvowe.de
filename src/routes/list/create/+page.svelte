@@ -4,7 +4,7 @@
 	import { RETROLIST_SUBTITLE, RETROLIST_TITLE } from '$lib/config.js';
 	import { currentSubtitle, currentTitle } from '$lib/stores';
 
-	export let form;
+	let { form } = $props();
 
 	const handleTitleChange = (event: Event) => {
 		const target = event.target as HTMLFormElement;
@@ -30,7 +30,7 @@
 				id="title"
 				name="title"
 				value={form?.title ?? ''}
-				on:change={handleTitleChange}
+				onchange={handleTitleChange}
 			/>
 		</div>
 
@@ -43,7 +43,7 @@
 				id="subtitle"
 				name="subtitle"
 				value={form?.subtitle ?? ''}
-				on:change={handleSubtitleChange}
+				onchange={handleSubtitleChange}
 			/>
 		</div>
 

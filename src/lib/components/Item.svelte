@@ -1,18 +1,13 @@
 <script lang="ts">
-	import ItemToggleDone from '$lib/components/ItemToggleDone.svelte';
-	import type { Item } from '@prisma/client';
-
-	export let item: Item;
-
-	let editMode = false;
-
-	function toggleEditMode() {
-		editMode = !editMode;
-	}
-
 	import ItemEdit from '$lib/components/ItemEdit.svelte';
-	import { Edit2Icon } from 'svelte-feather-icons';
+	import ItemToggleDone from '$lib/components/ItemToggleDone.svelte';
+	import Pen from '@lucide/svelte/icons/pen';
+	import type { Item } from '@prisma/client';
 	import '../../styles/modules/item.scss';
+
+	let { item }: { item: Item } = $props();
+
+	let editMode = $state(false);
 </script>
 
 <div class="item terminal-alert terminal-alert-primary" class:done={item.done}>
@@ -24,12 +19,12 @@
 		<button
 			type="button"
 			class="btn btn-small btn-primary btn-ghost"
-			on:click={() => (editMode = !editMode)}
+			onclick={() => (editMode = !editMode)}
 		>
-			<Edit2Icon size="16" />
+			<Pen size={16} />
 		</button>
 	{:else}
-		<ItemEdit {item} listUuid={item.list_uuid} on:toggleEditMode={toggleEditMode} />
+		<ItemEdit {item} listUuid={item.list_uuid} onsaved={() => (editMode = false)} />
 	{/if}
 </div>
 

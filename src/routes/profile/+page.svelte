@@ -1,18 +1,14 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import Progress from '$lib/components/Progress.svelte';
-	import { UserIcon } from 'svelte-feather-icons';
+	import User from '@lucide/svelte/icons/user';
 
-	export let data;
+	let { data } = $props();
 </script>
 
 {#if data.user}
 	<table>
-		<tr>
-			<th colspan="2">
-				<caption><UserIcon size="28" /> Profile</caption>
-			</th>
-		</tr>
+		<caption><User size={28} /> Profile</caption>
 
 		<tbody>
 			<tr>
@@ -51,6 +47,13 @@
 {/if}
 
 <style lang="css">
+	/* terminal.css makes it a flex box, which does not span the table. */
+	caption {
+		display: table-caption;
+		font-weight: bold;
+		text-align: center;
+	}
+
 	.actions {
 		text-align: center;
 	}

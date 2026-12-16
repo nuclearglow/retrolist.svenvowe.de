@@ -1,6 +1,7 @@
 <script lang="ts">
-	export let message: string;
-	export let type: 'error' | 'warning' | 'info' | 'success' = 'info';
+	type Props = { message: string; type?: 'error' | 'warning' | 'info' | 'success' };
+
+	let { message, type = 'info' }: Props = $props();
 </script>
 
 <div

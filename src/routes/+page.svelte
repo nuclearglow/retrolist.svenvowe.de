@@ -3,12 +3,15 @@
 	import Message from '$lib/components/Message.svelte';
 	import { RETROLIST_SUBTITLE, RETROLIST_TITLE } from '$lib/config.js';
 	import { currentSubtitle, currentTitle } from '$lib/stores.js';
-	import { ListIcon } from 'svelte-feather-icons';
+	import List from '@lucide/svelte/icons/list';
 
-	export let data;
+	let { data } = $props();
 
-	$currentTitle = RETROLIST_TITLE;
-	$currentSubtitle = RETROLIST_SUBTITLE;
+	// In an effect: the store is global, so the server must not write to it.
+	$effect(() => {
+		$currentTitle = RETROLIST_TITLE;
+		$currentSubtitle = RETROLIST_SUBTITLE;
+	});
 </script>
 
 <nav>
@@ -16,7 +19,7 @@
 		{#each data.lists as list (list.uuid)}
 			<li>
 				<ListItem {list}>
-					<ListIcon class="icon" size="24" />
+					<List class="icon" size={24} />
 				</ListItem>
 			</li>
 		{:else}

@@ -4,6 +4,7 @@
 	import { T, useTask } from '@threlte/core';
 
 	import { onMount } from 'svelte';
+	import type { Object3D } from 'three';
 
 	const STARS = 1000;
 	const STAR_SIZE = 1;
@@ -27,10 +28,12 @@
 		'grey'
 	];
 
-	let width = 0;
-	let height = 0;
+	let width = $state(0);
+	let height = $state(0);
 
-	let starfieldCoordinates: StarCoordinate[] = [];
+	// The start positions. They are set one time.
+	let starfieldCoordinates: StarCoordinate[] = $state.raw([]);
+	const stars: Object3D[] = [];
 
 	onMount(() => {
 		width = window.innerWidth;
@@ -44,11 +47,12 @@
 		}));
 	});
 
+	// Move the objects directly. A state update for 1000 stars in each frame is too slow.
 	useTask((delta) => {
-		starfieldCoordinates = starfieldCoordinates.map((star, i) => ({
-			...star,
-			z: star.z > 1000 ? -1000 : star.z + delta * STAR_VELOCITY * i
-		}));
+		for (let i = 0; i < stars.length; i++) {
+			const { position } = stars[i];
+			position.z = position.z > 1000 ? -1000 : position.z + delta * STAR_VELOCITY * i;
+		}
 	});
 </script>
 
@@ -56,14 +60,20 @@
 	makeDefault
 	position={[0, 0, 5]}
 	fov={45}
-	aspect={width / height}
-	on:create={({ ref }) => {
+	aspect={width / height || 1}
+	oncreate={(ref) => {
 		ref.lookAt(0, 0, 0);
 	}}
 />
 
 {#each starfieldCoordinates as star, i}
-	<T.Points position={[star.x, star.y, star.z]} scale={[STAR_SIZE, STAR_SIZE, STAR_SIZE]}>
+	<T.Points
+		position={[star.x, star.y, star.z]}
+		scale={[STAR_SIZE, STAR_SIZE, STAR_SIZE]}
+		oncreate={(ref) => {
+			stars[i] = ref;
+		}}
+	>
 		<T.SphereGeometry radius={5} widthSegments={32} heightSegments={32}></T.SphereGeometry>
 		<T.MeshBasicMaterial color={STAR_COLORS[i % STAR_COLORS.length]} />
 	</T.Points>

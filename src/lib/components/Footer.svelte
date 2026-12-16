@@ -1,42 +1,26 @@
 <script lang="ts">
 	import { version } from '$app/environment';
-	import { page } from '$app/stores';
-	import type { RetroList } from '$lib/types';
+	import { page } from '$app/state';
+	import CirclePlus from '@lucide/svelte/icons/circle-plus';
+	import User from '@lucide/svelte/icons/user';
 	import { isEmpty } from 'lodash-es';
-	import { PlusCircleIcon, UserIcon } from 'svelte-feather-icons';
 	import BackButton from './BackButton.svelte';
 	import ItemEdit from './ItemEdit.svelte';
-	import ListItem from './ListItem.svelte';
 	import WebSocketStatus from './WebSocketStatus.svelte';
 
-	const newItem: Partial<RetroList> = {
-		uuid: 'create',
-		title: 'New RetroList...'
-	};
+	const listUuid = $derived(
+		page.url.pathname.match(
+			/\/list\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/
+		)?.[1] ?? ''
+	);
 
-	let displayMode: 'login' | 'listEdit' | 'listCreate' | 'other';
-	let listUuid: string;
-
-	$: {
-		listUuid =
-			$page.url.pathname.match(
-				/\/list\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/
-			)?.[1] ?? '';
-
-		if ($page.url.pathname === '/') {
-			displayMode = 'listCreate';
-		} else if (
-			$page.url.pathname.includes('/list/') &&
-			!isEmpty(listUuid) &&
-			!$page.url.pathname.endsWith('edit/')
-		) {
-			displayMode = 'listEdit';
-		} else if ($page.url.pathname.includes('/auth/login')) {
-			displayMode = 'login';
-		} else {
-			displayMode = 'other';
-		}
-	}
+	const displayMode = $derived.by(() => {
+		const path = page.url.pathname;
+		if (path === '/') return 'listCreate';
+		if (path.includes('/list/') && !isEmpty(listUuid) && !path.endsWith('edit/')) return 'listEdit';
+		if (path.includes('/auth/login')) return 'login';
+		return 'other';
+	});
 </script>
 
 <footer>
@@ -46,17 +30,16 @@
 				<BackButton />
 			{/if}
 			<a href="/profile">
-				<UserIcon size="32" />
+				<User size={32} />
 			</a>
 			<WebSocketStatus />
 		</div>
 
 		<div class="right">
 			{#if displayMode === 'listCreate'}
-				<a href="/list/create">
-					<ListItem list={newItem}>
-						<PlusCircleIcon size="32" />
-					</ListItem>
+				<a class="create" href="/list/create">
+					<CirclePlus size={32} />
+					New RetroList...
 				</a>
 			{:else if displayMode === 'listEdit'}
 				<ItemEdit {listUuid} />
@@ -96,6 +79,16 @@
 
 		.left {
 			min-width: 120px;
+		}
+
+		.create {
+			display: flex;
+			align-items: center;
+			gap: var(--size-2);
+
+			:global(svg) {
+				color: var(--font-color);
+			}
 		}
 
 		.right {

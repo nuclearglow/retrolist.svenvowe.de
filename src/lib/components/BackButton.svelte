@@ -1,19 +1,10 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
-	import { ArrowLeftIcon } from 'svelte-feather-icons';
-
-	function handleBack() {
-		if ($page.url.pathname.startsWith('/list/')) {
-			goto('/');
-		} else {
-			goto('/');
-		}
-	}
+	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 </script>
 
-<button type="button" on:click={handleBack}>
-	<ArrowLeftIcon size="32" />
+<button type="button" onclick={() => goto('/')}>
+	<ArrowLeft size={32} />
 </button>
 
 <style lang="scss">

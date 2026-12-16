@@ -1,7 +1,7 @@
+import { hash } from '@node-rs/argon2';
 import { PrismaClient } from '@prisma/client';
+import { randomUUID } from 'node:crypto';
 import { isUndefined } from 'lodash-es';
-import { generateId } from 'lucia';
-import { Argon2id } from 'oslo/password';
 
 const prisma = new PrismaClient();
 
@@ -18,9 +18,9 @@ const randomBetween = (start: number, end: number): number =>
  * @returns The ID of the created user.
  */
 const createUser = async (email: string, password: string): Promise<string> => {
-	const userId = generateId(32);
+	const userId = randomUUID().replaceAll('-', '');
 	const passwordBase64 = Buffer.from(password).toString('base64');
-	const passwordHash = await new Argon2id().hash(passwordBase64);
+	const passwordHash = await hash(passwordBase64);
 
 	await prisma.user.create({
 		data: {

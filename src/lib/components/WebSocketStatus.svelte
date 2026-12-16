@@ -8,7 +8,7 @@
 		disconnected: 'Live updates: offline. Click to reconnect.'
 	} as const;
 
-	$: label = labels[$webSocketStatus];
+	const label = $derived(labels[$webSocketStatus]);
 </script>
 
 <button
@@ -17,7 +17,7 @@
 	data-status={$webSocketStatus}
 	title={label}
 	disabled={$webSocketStatus === 'connected'}
-	on:click={reconnectWebSocket}
+	onclick={reconnectWebSocket}
 >
 	<span class="dot" aria-hidden="true"></span>
 	<span class="label" role="status">{label}</span>
