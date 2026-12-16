@@ -9,8 +9,8 @@ module.exports = {
 			cwd: '/home/deployer/deployments/retrolist.svenvowe.de',
 			script: 'prodServer.ts',
 			interpreter: '/home/deployer/.local/share/fnm/aliases/default/bin/node',
-			// tsm runs the TypeScript start file. --no-warnings hides the loader warning.
-			node_args: '--no-warnings --enable-source-maps --loader tsm',
+			// Node 22 runs the TypeScript start file. --no-warnings hides the type stripping warning.
+			node_args: '--no-warnings --enable-source-maps',
 			exec_mode: 'fork',
 			instances: 1,
 			watch: false,

@@ -15,7 +15,7 @@
 		"db:remote:backup": "./deployment/db-backup.sh",
 		"deploy:remote": "./deployment/deploy.sh",
 		"deploy": "run-s build deploy:remote",
-		"server:start": "tsm ./prodServer.ts",
+		"server:start": "node ./prodServer.ts",
 		"test": "node --test src/lib/websocket-client/*.test.mjs",
 		"test:access": "node tests/access.mjs"
 	},
@@ -60,7 +60,6 @@
 		"svelte": "^5.61.1",
 		"svelte-check": "^4.8.1",
 		"tslib": "^2.4.1",
-		"tsm": "^2.3.0",
 		"tsx": "^4.7.1",
 		"typescript": "^5.9.3",
 		"vite": "^8.4.4"
