@@ -1,10 +1,12 @@
 import prisma from '$lib/prisma';
+import { requireItem } from '$lib/server/access';
 import type { WebSocketMessage } from '$lib/websocket/types.js';
 import { notifyWebSocketClients } from '$lib/websocket/websocket.server.js';
 import { fail } from '@sveltejs/kit';
 
 export const actions = {
 	update: async ({ request, params, locals }) => {
+		const { listUuid } = await requireItem(locals, params.uuid);
 		const data = await request.formData();
 
 		const title = data.get('title');
@@ -33,7 +35,7 @@ export const actions = {
 		if (wss && user?.email) {
 			const message: WebSocketMessage = {
 				type: 'list-updated',
-				uuid: params.uuid
+				uuid: listUuid
 			};
 			notifyWebSocketClients(wss, user.email, message);
 		}
@@ -42,6 +44,8 @@ export const actions = {
 	},
 
 	delete: async ({ params, locals }) => {
+		const { listUuid } = await requireItem(locals, params.uuid);
+
 		await prisma.item.delete({
 			where: { uuid: params.uuid }
 		});
@@ -51,7 +55,7 @@ export const actions = {
 		if (wss && user?.email) {
 			const message: WebSocketMessage = {
 				type: 'list-updated',
-				uuid: params.uuid
+				uuid: listUuid
 			};
 			notifyWebSocketClients(wss, user.email, message);
 		}
@@ -60,6 +64,7 @@ export const actions = {
 	},
 
 	toggleDone: async ({ request, params, locals }) => {
+		const { listUuid } = await requireItem(locals, params.uuid);
 		const data = await request.formData();
 
 		const done = data.get('done');
@@ -85,7 +90,7 @@ export const actions = {
 		if (wss && user?.email) {
 			const message: WebSocketMessage = {
 				type: 'list-updated',
-				uuid: params.uuid
+				uuid: listUuid
 			};
 			notifyWebSocketClients(wss, user.email, message);
 		}

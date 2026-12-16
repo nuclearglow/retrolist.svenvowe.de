@@ -1,4 +1,5 @@
 import prisma from '$lib/prisma';
+import { requireList } from '$lib/server/access';
 import { validateUUID } from '$lib/util';
 import type { WebSocketMessage } from '$lib/websocket/types';
 import { notifyWebSocketClients } from '$lib/websocket/websocket.server';
@@ -24,6 +25,7 @@ export const actions: Actions = {
 		if (!validateUUID(listUuid)) {
 			return fail(400, { incorrect: true });
 		}
+		await requireList(locals, listUuid);
 
 		await prisma.item.create({
 			data: {

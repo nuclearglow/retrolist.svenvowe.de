@@ -1,20 +1,18 @@
 import prisma from '$lib/prisma';
+import { requireAdmin } from '$lib/server/access';
 import { validateEmail } from '$lib/util';
-import { fail, redirect } from '@sveltejs/kit';
+import { fail } from '@sveltejs/kit';
 import { generateId } from 'lucia';
 import { Argon2id } from 'oslo/password';
 
 export const load = async ({ locals }) => {
-	const { user } = locals;
-	const { email } = user ?? {};
-
-	if (!email || email !== process.env.ADMIN_USER_EMAIL) {
-		throw redirect(302, '/');
-	}
+	requireAdmin(locals);
 };
 
 export const actions = {
-	default: async ({ request }) => {
+	default: async ({ request, locals }) => {
+		requireAdmin(locals);
+
 		const data = await request.formData();
 
 		// data

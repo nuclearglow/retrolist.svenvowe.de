@@ -65,6 +65,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 	if (!sessionId) {
 		event.locals.user = null;
 		event.locals.session = null;
+		// Unknown addresses (scanners) still get status 404.
+		if (event.route.id && event.route.id !== '/auth/login') {
+			throw redirect(303, '/auth/login');
+		}
 		return resolve(event);
 	}
 

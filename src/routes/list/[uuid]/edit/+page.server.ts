@@ -1,9 +1,12 @@
 import prisma from '$lib/prisma';
+import { requireList } from '$lib/server/access';
 import type { WebSocketMessage } from '$lib/websocket/types.js';
 import { notifyWebSocketClients } from '$lib/websocket/websocket.server.js';
 import { fail, redirect, type Actions } from '@sveltejs/kit';
 
-export const load = async ({ params }) => {
+export const load = async ({ params, locals }) => {
+	await requireList(locals, params.uuid);
+
 	const list = await prisma.list.findUnique({
 		where: { uuid: params.uuid },
 		include: {
@@ -18,6 +21,8 @@ export const load = async ({ params }) => {
 
 export const actions: Actions = {
 	update: async ({ request, params, locals }) => {
+		await requireList(locals, params.uuid);
+
 		const data = await request.formData();
 
 		const title = data.get('title');

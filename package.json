@@ -15,7 +15,8 @@
 		"deploy:remote": "./deployment/deploy.sh",
 		"deploy": "run-s build deploy:remote",
 		"server:start": "tsm ./prodServer.ts",
-		"test": "node --test src/lib/websocket-client/*.test.mjs"
+		"test": "node --test src/lib/websocket-client/*.test.mjs",
+		"test:access": "node tests/access.mjs"
 	},
 	"prisma": {
 		"seed": "tsx prisma/seed.ts"
