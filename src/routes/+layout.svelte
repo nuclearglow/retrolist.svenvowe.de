@@ -3,6 +3,8 @@
 	import Footer from '$lib/components/Footer.svelte';
 	import Header from '$lib/components/Header.svelte';
 	import Transition from '$lib/components/Transition.svelte';
+	import '@fontsource/mr-dafoe';
+	import '@fontsource/titillium-web';
 	import 'open-props/buttons';
 	import 'open-props/style';
 
