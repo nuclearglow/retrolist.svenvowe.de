@@ -12,6 +12,7 @@
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"prepare": "husky",
+		"db:remote:backup": "./deployment/db-backup.sh",
 		"deploy:remote": "./deployment/deploy.sh",
 		"deploy": "run-s build deploy:remote",
 		"server:start": "tsm ./prodServer.ts",
